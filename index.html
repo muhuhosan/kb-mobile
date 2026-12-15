@@ -766,6 +766,18 @@ function gtdAddBox() {
   const t = el("textarea"); t.rows = 2; t.placeholder = "思いついたこと・やること(1件ずつ)"; t.setAttribute("aria-label", "Notion に足すタスク");
   try { t.value = localStorage.getItem(GTD_DRAFT) || ""; } catch (e) {}
   t.addEventListener("input", () => { try { localStorage.setItem(GTD_DRAFT, t.value); } catch (e) {} });
+  // プロジェクトと種類(Notion の Type)を選ぶ。未設定なら入れない(Type は Duty)
+  const pick = (label, opts) => {
+    const wrap = el("label", "", label); const s = el("select");
+    s.setAttribute("aria-label", label);
+    for (const [v, txt] of opts) { const o = el("option", "", txt); o.value = v; s.appendChild(o); }
+    wrap.appendChild(s); return { wrap, s };
+  };
+  const projs = (data.gtd && data.gtd.projects) || [];
+  const types = (data.gtd && data.gtd.types) || ["Duty"];
+  const pj = pick("プロジェクト", [["", "(未設定)"]].concat(projs.map(p => [p.id, p.name])));
+  const ty = pick("種類", types.map(x => [x, x]));
+  const sels = el("div", "row"); sels.appendChild(pj.wrap); sels.appendChild(ty.wrap);
   const msg = el("span", "sub", "");
   const send = btn("＋ Notion に送る", "primary", async () => {
     const text = t.value.trim().replace(/\s*\n\s*/g, " ");
@@ -773,14 +785,15 @@ function gtdAddBox() {
     if (text.length > 200) { msg.textContent = "200字までにしてください"; return; }
     send.disabled = true;
     try {
-      await gtdSend("memo:" + await seal(text));
-      t.value = ""; try { localStorage.removeItem(GTD_DRAFT); } catch (e) {}
+      const body = JSON.stringify({ t: text, p: pj.s.value || null, k: ty.s.value || null });
+      await gtdSend("memo:" + await seal(body));
+      t.value = ""; pj.s.value = ""; try { localStorage.removeItem(GTD_DRAFT); } catch (e) {}
       msg.textContent = `送りました: ${text.slice(0, 20)}${text.length > 20 ? "…" : ""}(次の朝に Notion へ)`;
     } catch (e) { msg.textContent = "送れませんでした(通信を確かめてもう一度)"; }
     send.disabled = false;
   });
   const row = el("div", "row"); row.appendChild(send); row.appendChild(msg);
-  box.appendChild(t); box.appendChild(row);
+  box.appendChild(t); box.appendChild(sels); box.appendChild(row);
   return box;
 }
 function showTasks(view) {
