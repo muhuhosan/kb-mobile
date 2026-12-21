@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Daily Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp_s.css">
+<style>
+/* 片手で読む手帳: 上に日付とタブ、本文は1列。表だけ横にスクロール。中身は合言葉で開く */
+/* Daily Desk: 中央区リンク集と同じ見た目(白・#202220・差し色 #F4FF7E、Noto Sans JP + Inter Tight) */
+:root {
+  --bg: #ffffff; --paper: #ffffff; --ink: #202220; --sub: #707270; --line: #ececea;
+  --accent: #202220; --accent-soft: #f3f3f1; --warn: #c2381c; --yellow: #F4FF7E;
+  --zebra: #fafaf9; --tip-bg: #fafaf9; --tip-line: #ececea; --tip-ink: #202220;
+  --body: YakuHanJPs, "Inter Tight", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --display: var(--body); --round: var(--body); --en: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --ease-io: cubic-bezier(.35, .75, .1, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--body); font-size: 16px; line-height: 1.75; -webkit-text-size-adjust: 100%; padding-bottom: env(safe-area-inset-bottom, 0px); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+[hidden] { display: none !important; }
+.wrap { max-width: 44rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-direction: column; gap: 6px; padding-block: 10px 8px; }
+.head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.date { font-family: var(--display); font-size: 1.45rem; letter-spacing: .02em; text-wrap: balance; }
+.updated { color: var(--sub); font-size: .8rem; font-variant-numeric: tabular-nums; }
+nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav button, .btn { flex: none; font: inherit; font-size: .9rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; }
+nav button[aria-current="true"], .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 700; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main .wrap { padding-block: 8px 48px; }
+.note { min-width: 0; overflow-wrap: anywhere; }
+.note h1 { display: none; }
+.note h2 { font-family: var(--display); font-size: 1.2rem; margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); text-wrap: balance; }
+.note h3 { font-size: 1rem; margin: 18px 0 4px; color: var(--accent); }
+.note p { margin: 10px 0; }
+.note ul, .note ol { margin: 8px 0; padding-left: 1.3em; }
+.note li { margin: 7px 0; }
+.note li > ul, .note li > ol { margin: 4px 0 2px; font-size: .92rem; color: var(--sub); }
+.note li > ul li, .note li > ol li { margin: 3px 0; }
+/* 読みやすさ: 行頭の「ラベル:」は小さなチップ、長いかっこ書きの補足は薄く小さく、「 — 」のあとは次の行に。強調はこの3つに絞る */
+.lab { display: inline-block; font-size: .76rem; font-weight: 700; line-height: 1.55; padding: 0 7px; margin-right: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; text-indent: 0; }
+.paren { color: var(--sub); font-size: .88em; }
+.line2 { display: block; color: var(--sub); font-size: .9em; line-height: 1.6; text-indent: 0; }
+.note a { color: var(--accent); text-underline-offset: 2px; }
+.note code { font-size: .85em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.note blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--sub); }
+.table { overflow-x: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.table table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.table tr:last-child td { border-bottom: 0; }
+.table th { color: var(--sub); font-weight: 700; background: var(--accent-soft); }
+.aside { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--sub); font-size: .9rem; }
+.empty { color: var(--sub); padding: 32px 0; }
+/* 勉強タブ: 休日・水曜は型を2つから選ぶ */
+.seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+.seg button { font: inherit; font-size: .9rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.src { color: var(--sub); font-size: .8rem; margin-top: 24px; }
+/* 勉強タブ: 重点と明日は開け閉め。時間割は左に時刻、右にやること・範囲。やり方は別表 */
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--sub); transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+details.focus { margin: 12px 0 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+details.focus > summary { font-weight: 700; }
+details.focus ul { margin: 4px 0 2px; font-size: .92rem; }
+details.next { margin: 32px 0 0; padding-top: 16px; border-top: 3px double var(--line); }
+details.next > summary { font-family: var(--display); font-size: 1.25rem; }
+/* 時間割: 時刻の列と内容の列の表。◎ は「必ず」のバッジ */
+.ttwrap { margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.tt { width: 100%; border-collapse: collapse; }
+.tt tr + tr > * { border-top: 1px solid var(--line); }
+.tt th { width: 4.8em; padding: 11px 6px 11px 12px; text-align: left; vertical-align: top; background: var(--zebra); font-variant-numeric: tabular-nums; }
+.tt .t1 { display: block; font-size: .95rem; line-height: 1.3; }
+.tt .t2 { display: block; margin-top: 2px; font-size: .74rem; font-weight: 400; line-height: 1.4; color: var(--sub); }
+.tt .t1.small { font-size: .76rem; line-height: 1.45; }
+.tt .t1.word { font-size: .84rem; line-height: 1.45; word-break: keep-all; }
+.tt tr.must .t1 { color: var(--accent); }
+.tt td { padding: 11px 12px 11px 10px; vertical-align: top; }
+.tt .h { font-weight: 700; line-height: 1.5; }
+.badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: .68rem; font-weight: 700; line-height: 1.65; vertical-align: 2px; background: var(--accent); color: var(--paper); }
+.badge.opt { background: transparent; color: var(--sub); border: 1px solid var(--line); }
+.tt .r { margin-top: 5px; font-size: .93rem; line-height: 1.65; }
+.tt .h + .r, .tt .r:first-child { margin-top: 3px; }
+.tt .do { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: .74rem; font-weight: 700; line-height: 1.65; vertical-align: 1px; background: var(--accent-soft); color: var(--accent); }
+.tt .warn-note { margin-top: 3px; color: var(--warn); font-size: .82rem; line-height: 1.5; }
+.tt .empty-row { color: var(--sub); font-size: .88rem; }
+/* やり方: やわらかい丸ゴシックの tips カード。「→」の手順は番号付きの段落に */
+.tips { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; font-family: var(--round); }
+.tip { padding: 12px 14px; border: 1px solid var(--tip-line); border-radius: 14px; background: var(--tip-bg); color: var(--tip-ink); font-size: .92rem; line-height: 1.75; }
+.tip-h { margin-bottom: 2px; font-weight: 700; }
+.tip-h::before { content: "💡"; margin-right: 6px; }
+.tip.always .tip-h::before { content: "🌿"; }
+.tip ol { margin: 4px 0; padding-left: 1.5em; }
+.tip li { margin: 3px 0; padding-left: 2px; }
+.tip li::marker { color: var(--accent); font-weight: 700; }
+.tip p { margin: 4px 0; }
+.tip .paren { color: inherit; opacity: .72; }
+.tip.always { background: transparent; border-style: dashed; }
+details.focus li { margin: 5px 0; }
+.pace { margin-left: .4em; color: var(--sub); font-size: .8rem; white-space: nowrap; }
+.pace.late { color: var(--warn); font-weight: 700; }
+.err { color: var(--warn); }
+.lock { display: flex; flex-direction: column; gap: 14px; padding-block: 18vh 32px; max-width: 24rem; }
+.lock h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; }
+.lock p { margin: 0; color: var(--sub); font-size: .92rem; }
+.lock form { display: flex; flex-direction: column; gap: 10px; }
+.lock input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.lock .btn { align-self: flex-start; font-size: 1rem; padding: 8px 20px; }
+.foot { display: flex; justify-content: flex-end; padding-block: 0 32px; }
+/* 勉強タブの目次: ヘッダーの下に貼りつく */
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--head-h, 92px)); z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.anchor { scroll-margin-top: calc(var(--head-h, 92px) + 52px); }
+/* 日ごとのタブ: カレンダーはリンク、メール・ニュースはたたむ */
+.calrow { margin: 20px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+/* タスクのタブ(Notion の GTD) */
+.gtd-group h2 { display: flex; align-items: baseline; gap: 8px; }
+.gtd-n { color: var(--sub); font-family: var(--body); font-size: .8rem; font-weight: 400; }
+details.gtd-group > summary .gtd-n { margin-left: 8px; }
+.note ul.gtd { list-style: none; padding: 0; margin: 6px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.note ul.gtd li { margin: 0; padding: 10px 12px; line-height: 1.6; }
+.note ul.gtd li + li { border-top: 1px solid var(--line); }
+.note ul.gtd li.today { box-shadow: inset 3px 0 0 var(--accent); }
+.note ul.gtd a { color: var(--ink); text-decoration: none; }
+.gtd .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.gtd .meta .lab { margin: 0; }
+.gtd .lab.doing { background: transparent; border: 1px solid var(--accent); }
+.gtd .mins { color: var(--sub); font-size: .8rem; }
+details.gtd-group ul.gtd { margin-top: 8px; }
+.note ul.gtd li { display: flex; align-items: flex-start; gap: 8px; }
+.gtd .body { flex: 1; min-width: 0; }
+.gtd .del { flex: none; border: 1px solid var(--line); background: transparent; color: var(--sub); border-radius: 8px; padding: 2px 8px; font-size: .9rem; }
+.gtd li.gone { opacity: .4; }
+.gtd .done { flex: none; border: 1px solid var(--line); background: transparent; color: var(--sub); border-radius: 8px; padding: 2px 8px; font-size: .9rem; }
+.gtd-add { margin: 8px 0 16px; }
+/* 仕分け(#sort。朝 PC で自動で開く): 1行に ✓ 明日 🗑 。押すと4秒後に送る(その間は取り消せる) */
+.sortv .lead { color: var(--sub); font-size: .85rem; margin: 4px 0 0; }
+.sortv ul.sl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sortv ul.sl li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sortv ul.sl li.gone { opacity: .35; }
+.sortv .k { flex: none; width: 4.6em; font-size: .8rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+.sortv .k.over { color: #c0392b; font-weight: 700; }
+.sortv .t { flex: 1; min-width: 0; }
+.sortv .t a { color: var(--ink); text-decoration: none; }
+.sortv .t .tag { margin-left: 6px; font-size: .75rem; color: var(--sub); }
+.sortv .acts { flex: none; display: flex; gap: 6px; }
+.sortv .acts button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: .9rem; cursor: pointer; }
+.sortv .acts button.undo { border-color: var(--accent); }
+.sortv .ok { color: var(--sub); text-align: center; padding: 18px 0; }
+.gtd-add textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: inherit; }
+.gtd-add .row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.gtd-add .sub { font-size: .8rem; }
+.note li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.3em; padding-left: 1.4em; text-indent: -1.4em; }
+.note li > input[type="checkbox"] { margin: 0 .4em 0 0; }
+.btn.cal { display: inline-block; text-decoration: none; color: var(--accent); border-color: var(--accent); font-weight: 700; padding: 6px 14px; }
+.sub { color: var(--sub); font-size: .88rem; }
+details.sec { margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+details.sec > summary { font-weight: 700; }
+details.sec > summary.warn { color: var(--warn); }
+details.sec .count { display: block; margin-left: 1.1em; font-weight: 400; font-size: .82rem; color: var(--sub); }
+details.sec > summary.warn .count { color: var(--warn); }
+.ev-day { margin: 16px 0 4px; font-size: 1rem; }
+.ev-day.today { color: var(--accent); }
+ul.ev { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+ul.ev li { display: flex; gap: 10px; padding: 8px 12px; line-height: 1.5; }
+ul.ev li + li { border-top: 1px solid var(--line); }
+ul.ev li.past { opacity: .45; }
+ul.ev .t { flex: none; width: 6.6em; color: var(--sub); font-variant-numeric: tabular-nums; font-size: .88rem; }
+ul.ev .cal { display: block; color: var(--sub); font-size: .76rem; }
+details.proj .count { white-space: normal; }
+.sub.warn { color: var(--warn); }
+/* 習慣のきっかけ: 今日のタブの上に小さく薄い1行。✕で今日は隠す */
+.habit { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; color: var(--sub); font-size: .8rem; line-height: 1.5; }
+.habit button { font: inherit; background: none; border: 0; padding: 2px 6px; color: var(--sub); cursor: pointer; opacity: .7; }
+/* 今日のメモ: 右上のボタンで下から出す */
+.head-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.btn.memo-btn { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; }
+.sheet-box { width: 100%; max-height: 88vh; overflow-y: auto; background: var(--paper); border-radius: 14px 14px 0 0; padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.05rem; }
+.sheet .memo { margin-top: 8px; padding-top: 0; border-top: 0; }
+body.sheet-open { overflow: hidden; }
+/* 単語テスト: 1枚ずつめくるカード。結果は iPhone のショートカットで Dropbox に置く */
+.quiz { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
+.quiz .count { color: var(--sub); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.card { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 42vh; padding: 28px 18px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; overflow-wrap: anywhere; }
+.card .q { font-size: 1.7rem; font-weight: 700; line-height: 1.4; }
+.card .a { font-size: 1.05rem; }
+.card .ex { color: var(--sub); font-size: .92rem; }
+.quiz .row { display: flex; gap: 10px; }
+.quiz .row .btn { flex: 1; font-size: 1.05rem; padding: 12px; border-radius: 10px; }
+.btn.forgot { border-color: var(--warn); color: var(--warn); font-weight: 700; }
+.quiz .small { display: flex; justify-content: space-between; gap: 10px; }
+.quiz ul { margin: 0; padding-left: 1.3em; }
+/* 勉強メモ: できなかった・変えたことを iPhone のショートカットで Dropbox に置く */
+.memo { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.memo h2 { margin: 0; font-size: 1.05rem; }
+.memo .seg { margin: 0; }
+.memo label { color: var(--sub); font-size: .85rem; }
+.memo textarea { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical; min-height: 2.6em; }
+.memo .row { display: flex; }
+.memo .row .btn { flex: 1; font-size: 1.05rem; padding: 10px; border-radius: 10px; }
+
+/* ===== Daily Desk の見た目(中央区リンク集と同じ仕様, 2026-11-23) ===== */
+body { font-weight: 400; font-size: 15px; line-height: 1.8; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+body::before { display: none; }
+b, strong { font-weight: 600; }
+.wrap { padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+main .wrap { padding-block: 104px 64px; }
+:root { --head-h: 0px; }
+/* ページの見出し: 番号・英語・日本語 */
+.pg-label { font-family: var(--en); font-size: 11px; font-weight: 600; color: var(--sub); margin: 0 0 18px; }
+.pg-label::before { content: "/ "; }
+.pg-en { font-family: var(--en); font-weight: 300; font-size: 30px; line-height: 1.1; letter-spacing: -.045em; margin: 0 0 10px; }
+.pg-jp { font-size: 12px; color: var(--sub); letter-spacing: .06em; margin: 0 0 44px; }
+.page-in { animation: pageIn .77s var(--ease-io) both; }
+@keyframes pageIn { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+/* 本文 */
+.note h2 { font-family: var(--body); font-weight: 500; font-size: 1.1rem; letter-spacing: -.01em; border-bottom-color: var(--line); margin: 36px 0 10px; }
+.note h3 { color: var(--ink); font-weight: 600; }
+.note a { color: var(--ink); text-decoration-thickness: 1px; }
+.lab { background: var(--accent-soft); color: var(--ink); border-radius: 2px; font-weight: 500; }
+.btn, nav button, .seg button { border-radius: 6px; border-color: var(--line); color: var(--ink); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); font-weight: 500; }
+.table, .ttwrap, ul.ev, .note ul.gtd, details.sec, details.focus, .tip, .card, .sheet-box { border-color: var(--line); border-radius: 6px; }
+.table th { background: var(--zebra); color: var(--sub); font-weight: 500; }
+.tip { font-family: var(--body); }
+.badge { background: var(--ink); border-radius: 2px; }
+.tt .do { background: var(--accent-soft); color: var(--ink); border-radius: 2px; }
+.tt tr.must .t1, .ev-day.today { color: var(--ink); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: .4em; text-underline-offset: -.2em; text-decoration-skip-ink: none; }
+.note ul.gtd li.today { box-shadow: inset 3px 0 0 var(--ink); }
+.btn.cal { color: var(--ink); border-color: var(--ink); font-weight: 500; }
+.lock { padding-block: 22vh 32px; }
+.lock h1 { font-family: var(--en); font-weight: 300; font-size: 34px; letter-spacing: -.045em; }
+.lock input { border-color: var(--ink); border-width: 1.5px; border-radius: 6px; }
+.lock .btn { align-self: stretch; border-radius: 6px; }
+.toc { top: env(safe-area-inset-top, 0px); background: #fff; margin: 0 -28px; padding: 8px 28px; }
+.anchor { scroll-margin-top: 60px; }
+.foot { justify-content: flex-start; padding-block: 24px 48px; border-top: 1px solid var(--line); }
+.foot .btn { border: 0; padding: 0; color: var(--sub); text-decoration: underline; text-underline-offset: .3em; font-size: .8rem; }
+/* 左上の MENU */
+.menu-btn { position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); z-index: 30; display: flex; align-items: center; gap: 10px;
+  background: none; border: 0; padding: 0; font-family: var(--en); font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-btn .mb-t { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+.menu-btn i { position: relative; width: 38px; height: 38px; border-radius: 6px; background: var(--ink); }
+.menu-btn i::before, .menu-btn i::after { content: ""; position: absolute; left: 11px; right: 11px; height: 1.5px; background: #fff; transition: transform .5s var(--ease-io); }
+.menu-btn i::before { top: 15px; }
+.menu-btn i::after { top: 22px; }
+.menu-btn[aria-expanded="true"] i::before { transform: translateY(3.5px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] i::after { transform: translateY(-3.5px) rotate(-45deg); }
+/* 右上のメモ */
+.btn.memo-btn { position: fixed; top: max(18px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 22; background: #fff; color: var(--ink); border-color: var(--line); font-weight: 500; font-size: .85rem; padding: 5px 12px; }
+/* 左の引き出しメニュー */
+.menu { position: fixed; inset: 0 auto 0 0; z-index: 25; width: min(84vw, 380px); display: flex; flex-direction: column; justify-content: flex-start;
+  padding: 90px 28px 40px 30px; background: #fff; overflow-y: hidden; scrollbar-width: none;
+  box-shadow: 1px 0 0 var(--line), 18px 0 40px -22px rgba(32,34,32,.28); transform: translateX(-100%); transition: transform .6s var(--ease-io); }
+.menu::-webkit-scrollbar { display: none; }
+.menu.open { transform: translateX(0); overflow-y: auto; }
+.menu:not(.open):not(.dragging):not(.hint) { box-shadow: none; }
+.menu.dragging { transition: none; }
+.menu.hint { animation: peek 1.6s var(--ease-io) .9s 1 both; }
+@keyframes peek { 0%, 100% { transform: translateX(-100%); } 35%, 60% { transform: translateX(calc(-100% + 56px)); } }
+.menu a { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; gap: 0 8px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink);
+  opacity: 0; transition: opacity .36s cubic-bezier(.05, .7, .2, 1); }
+.menu.open a { opacity: 1; }
+.menu a em { font-family: var(--en); font-style: normal; font-size: 11px; font-weight: 500; color: var(--sub); }
+.menu a b { font-family: var(--en); font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: -.04em; }
+.menu a span { grid-column: 2; font-size: 11.5px; color: var(--sub); }
+.menu a.on b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+@media (min-width: 768px) { .menu a b { font-size: 26px; } }
+.scrim { position: fixed; inset: 0; z-index: 24; background: rgba(32,34,32,.22); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease-io), visibility 0s .5s; }
+.scrim.open { opacity: 1; visibility: visible; transition: opacity .5s var(--ease-io); }
+/* 左のふちの小さな三角(動かさない。svh: iPhone で下のバーが出入りしても位置が変わらない) */
+.pull { position: fixed; left: 0; top: 50%; top: 50svh; z-index: 23; width: 26px; height: 56px; margin-top: -28px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pull::before { content: ""; position: absolute; left: 0; top: 50%; margin-top: -7px; border-style: solid; border-width: 7px 0 7px 8px; border-color: transparent transparent transparent var(--ink); }
+/* はじめの画面の目次 */
+.idx { border-top: 1px solid var(--line); }
+.idx a { display: grid; grid-template-columns: 30px 1fr auto; align-items: baseline; gap: 2px 8px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.idx a em { font-family: var(--en); font-style: normal; font-size: 11px; font-weight: 500; color: var(--sub); }
+.idx a b { font-family: var(--en); font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: -.03em; }
+.idx a span { grid-column: 2; font-size: 11.5px; line-height: 1.6; color: var(--sub); }
+.idx a::after { content: "→"; grid-column: 3; grid-row: 1; font-family: var(--en); font-weight: 300; color: var(--sub); transition: translate .4s var(--ease-io); }
+.idx a:active::after { translate: 4px 0; }
+@media (hover: hover) { .idx a:hover::after { translate: 4px 0; } .idx a:hover b, .menu a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; } }
+.idx-lead { font-size: 13px; line-height: 1.95; color: var(--sub); margin: -20px 0 44px; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation-duration: .01s; } .menu.hint { animation: none; } }
+#app[hidden] ~ .pull, #app[hidden] ~ .scrim { display: none; }
+/* ホーム(ダッシュボード): 今日の3つ・締切・プロジェクトのカード。1行に収め、長い名前は … で切る */
+.note h2.dh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 34px 0 0; padding-bottom: 8px; font-size: 1rem; font-weight: 500; }
+.note h2.dh + .pcards { margin-top: 10px; }
+.note h2.dh:first-child { margin-top: 8px; }
+.note h2.dh + .dl { border-top: 0; }
+.dh small { font-family: var(--en); font-size: 11px; font-weight: 500; color: var(--sub); }
+.note ul.dl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.note ul.dl li { margin: 0; border-bottom: 1px solid var(--line); }
+.dl .row { display: flex; align-items: baseline; gap: 10px; width: 100%; min-width: 0; padding: 11px 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dl .n { flex: none; width: 1.2em; font-family: var(--en); font-size: 11px; color: var(--sub); }
+.dl .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl .m { flex: none; font-size: .78rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+.dl .m.soon { color: var(--warn); font-weight: 600; }
+.dl .tag { flex: none; font-size: .7rem; color: var(--sub); padding: 0 5px; border: 1px solid var(--line); border-radius: 2px; line-height: 1.6; }
+.more { margin: 6px 0 0; font-size: .78rem; color: var(--sub); }
+.pcards { display: flex; flex-direction: column; gap: 10px; }
+.pcard { display: block; width: 100%; min-width: 0; padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: inherit; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pcard .ph { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pcard .ph b { font-weight: 600; font-size: 1rem; flex: none; }
+.pcard .ph span { flex: 1; min-width: 0; font-size: .78rem; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard .ph::after { content: "→"; flex: none; font-family: var(--en); font-weight: 300; color: var(--sub); }
+.pcard .pl { display: flex; gap: 8px; margin-top: 6px; font-size: .86rem; line-height: 1.5; min-width: 0; }
+.pcard .pl i { flex: none; width: 2.6em; font-style: normal; font-size: .72rem; color: var(--sub); padding-top: .12em; }
+.pcard .pl span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard .pl.soon span { color: var(--warn); }
+.pcard .pf { margin-top: 8px; font-size: .72rem; color: var(--sub); }
+.pother { margin-top: 10px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; font-size: .78rem; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<section id="lock" class="wrap lock" hidden>
+  <h1>Daily Desk</h1>
+  <p>PC で決めた合言葉を入れてください。この iPhone に覚えておくので、次からは入れなくても開けます。</p>
+  <form id="lockForm">
+    <label for="pass" class="sr">合言葉</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit" id="unlock">開く</button>
+  </form>
+  <p id="lockMsg" class="err" hidden></p>
+</section>
+
+<div id="app" hidden>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="mb-t">MENU</span><i aria-hidden="true"></i></button>
+  <button class="btn memo-btn" type="button" id="memoBtn" aria-haspopup="dialog">✎ メモ</button>
+  <nav class="menu" id="menu" aria-label="目次"></nav>
+  <main><div class="wrap" id="page"><p class="pg-label" id="pgNum"></p><h2 class="pg-en" id="pgEn"></h2><p class="pg-jp" id="title">読み込み中</p><div class="note" id="view"></div></div></main>
+  <div class="sheet" id="memoSheet" role="dialog" aria-modal="true" aria-labelledby="memoTitle" hidden>
+    <div class="sheet-box wrap">
+      <div class="sheet-head"><span id="memoTitle">今日のメモ</span><button class="btn" type="button" id="memoClose">閉じる</button></div>
+      <div id="memoBody"></div>
+    </div>
+  </div>
+  <div class="wrap foot"><button class="btn" type="button" id="forget">この iPhone の合言葉を消す</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script>
+const KEY = "kb-mobile-key";
+const WEEK = "日月火水木金土";
+const label = d => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}/${t.getDate()}(${WEEK[t.getDay()]})`; };
+const $ = id => document.getElementById(id);
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tob64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+
+const renderer = new marked.Renderer();
+renderer.link = (href, title, text) => /^https?:\/\//.test(href || "") ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>` : text;
+renderer.table = (head, body) => `<div class="table"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+marked.setOptions({ renderer, gfm: true, breaks: false, mangle: false, headerIds: false });
+
+// 生の HTML は出さない(メールの要約などが混ざるため)。音声の印は案内に置き換える
+const render = md => md.split(/^<<audio \d{4}-\d{2}-\d{2}>>$/m).map((part, i) =>
+  (i ? `<div class="aside">聞くニュースの音声は Obsidian か claude.ai のページで聞けます。</div>` : "") +
+  marked.parse(part.replace(/</g, "&lt;"))).join("");
+
+async function deriveRaw(pass, enc) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  return crypto.subtle.deriveBits({ name: "PBKDF2", salt: unb64(enc.salt), iterations: enc.iter, hash: "SHA-256" }, base, 256);
+}
+async function decrypt(raw, enc) {
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(enc.iv) }, key, unb64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+const store = {
+  get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} },
+  clear() { try { localStorage.removeItem(KEY); } catch (e) {} },
+};
+
+let enc = null, data = null, rawKey = null;  // rawKey: 合言葉から作った鍵(スマホのメモを暗号化して送るのにも使う)
+function showLock(msg) {
+  $("app").hidden = true; $("lock").hidden = false;
+  $("lockMsg").hidden = !msg; $("lockMsg").textContent = msg || "";
+}
+
+// 単語テストの進み具合はこの iPhone にだけ覚えておく(閉じても続きから)
+const SHORTCUT = "単語テスト結果";
+const quizKey = () => "kb-toeic-" + data.toeic.date;
+const quizLoad = () => { try { return JSON.parse(localStorage.getItem(quizKey())) || null; } catch (e) { return null; } };
+const quizSave = q => { try { localStorage.setItem(quizKey(), JSON.stringify(q)); } catch (e) {} };
+let quiz = null;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, cls, fn) { const b = el("button", "btn " + (cls || ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
+
+function showQuiz() {
+  const cards = data.toeic.cards, view = $("view");
+  quiz = quiz || quizLoad() || { i: 0, wrong: [], open: false, sent: false };
+  quizSave(quiz);
+  view.innerHTML = "";
+  const box = el("div", "quiz");
+  if (quiz.i < cards.length) {
+    const c = cards[quiz.i];
+    box.appendChild(el("div", "count", `${quiz.i + 1} / ${cards.length}問 ・ 忘れた ${quiz.wrong.length}`));
+    const card = el("div", "card");
+    card.appendChild(el("div", "q", c.q));
+    if (quiz.open) {
+      card.appendChild(el("div", "a", c.a));
+      if (c.ex) card.appendChild(el("div", "ex", c.ex));
+    } else {
+      card.appendChild(el("div", "ex", "思い浮かべたらタップ"));
+      card.addEventListener("click", () => { quiz.open = true; showQuiz(); });
+    }
+    box.appendChild(card);
+    const row = el("div", "row");
+    const next = forgot => () => { if (forgot) quiz.wrong.push(quiz.i + 1); quiz.i++; quiz.open = false; showQuiz(); };
+    if (quiz.open) { row.appendChild(btn("忘れた", "forgot", next(true))); row.appendChild(btn("覚えてた", "primary", next(false))); }
+    else row.appendChild(btn("答えを見る", "primary", () => { quiz.open = true; showQuiz(); }));
+    box.appendChild(row);
+    if (quiz.i > 0) {
+      const small = el("div", "small");
+      small.appendChild(btn("ひとつ戻る", "", () => {
+        quiz.i--; quiz.open = false; quiz.wrong = quiz.wrong.filter(n => n !== quiz.i + 1); showQuiz();
+      }));
+      box.appendChild(small);
+    }
+  } else {
+    box.appendChild(el("p", "", `${cards.length}問中 覚えてた ${cards.length - quiz.wrong.length}・忘れた ${quiz.wrong.length}`));
+    if (quiz.wrong.length) {
+      const ul = el("ul");
+      for (const n of quiz.wrong) ul.appendChild(el("li", "", cards[n - 1].a));
+      box.appendChild(ul);
+    }
+    const text = `テスト結果 ${data.toeic.date}\n${quiz.wrong.join(",") || "なし"}`;
+    const row = el("div", "row");
+    row.appendChild(btn(quiz.sent ? "もう一度 PC に送る" : "結果を PC に送る", quiz.sent ? "" : "primary", () => {
+      quiz.sent = true; quizSave(quiz);
+      location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${encodeURIComponent(text)}`;
+      setTimeout(showQuiz, 500);
+    }));
+    box.appendChild(row);
+    box.appendChild(el("div", "aside", quiz.sent
+      ? "送りました。明日の朝 PC が採点します(Dropbox の「スマホから」に結果のファイルができていれば届いています)。"
+      : `iPhone のショートカット「${SHORTCUT}」が Dropbox に結果を置き、明日の朝 PC が採点します。`));
+    const small = el("div", "small");
+    small.appendChild(btn("最初からやり直す", "", () => { quiz = { i: 0, wrong: [], open: false, sent: false }; showQuiz(); }));
+    box.appendChild(small);
+  }
+  view.appendChild(box);
+}
+
+// 今日と明日の勉強。休日・水曜は型が2つあり、どちらにしたかは日ごとにこの端末に覚えておく。
+// 一覧は「時刻・やること・範囲」だけ、やり方は下の別表。今日の重点と明日の分は開け閉めでき、その状態もこの端末に覚えておく
+const studyOpen = (k, def) => { try { const v = localStorage.getItem("kb-study-open-" + k); return v == null ? def : v === "1"; } catch (e) { return def; } };
+const studyKeep = (k, open) => { try { localStorage.setItem("kb-study-open-" + k, open ? "1" : "0"); } catch (e) {} };
+function fold(cls, key, def, summary) {
+  const d = el("details", cls); d.open = studyOpen(key, def);
+  d.appendChild(el("summary", "", summary));
+  d.addEventListener("toggle", () => studyKeep(key, d.open));
+  return d;
+}
+
+// 長い補足のかっこ書き(10字以上)を薄く小さく。文字列 → 要素の集まり
+const PAREN = /([(（][^()（）]{10,}[)）])/;
+function softText(text) {
+  const f = document.createDocumentFragment();
+  text.split(PAREN).forEach((part, i) => { if (part) f.appendChild(i % 2 ? el("span", "paren", part) : document.createTextNode(part)); });
+  return f;
+}
+// Markdown を出したあとに、行頭の「ラベル:」をチップに、「 — 」のあとを次の行に、長いかっこ書きを薄くする
+function soften(root) {
+  for (const li of root.querySelectorAll("li")) {
+    const first = [...li.childNodes].find(n => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName !== "INPUT"));
+    if (first && first.nodeType === 3) {
+      const m = first.textContent.match(/^\s*([^\d\s:：()（）「」\[][^\s:：()（）「」]{0,9})[:：]\s*/);
+      if (m) { first.textContent = first.textContent.slice(m[0].length); li.insertBefore(el("span", "lab", m[1]), first); }
+    }
+    for (const n of [...li.childNodes]) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const t = n.textContent, k = t.indexOf(" — "), frag = document.createDocumentFragment();
+      frag.appendChild(softText(k < 0 ? t : t.slice(0, k)));
+      if (k >= 0) { const s2 = el("span", "line2"); s2.appendChild(softText(t.slice(k + 3))); frag.appendChild(s2); }
+      n.replaceWith(frag);
+    }
+  }
+  return root;
+}
+const mdBox = (md, cls) => { const d = el("div", cls || ""); d.innerHTML = render(md); return soften(d); };
+// 「。」で文に分ける(かっこの中の「。」では切らない)
+function sentences(t) {
+  const out = []; let cur = "", depth = 0;
+  for (const c of t) {
+    if ("(（".includes(c)) depth++; else if (")）".includes(c)) depth = Math.max(0, depth - 1);
+    if (c === "。" && !depth) { if (cur.trim()) out.push(cur.trim()); cur = ""; } else cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+function showStudy(view) {
+  const y = window.scrollY;
+  view.innerHTML = "";
+  // PC が切れていて今日の分を作れていないとき: 前の日に作った「明日」が今日なら、それを今日として出す。
+  // それより古ければ、何日前の分かを知らせる(カレンダーの変更はどちらも入っていない)
+  const n0 = new Date(), ymd = `${n0.getFullYear()}-${String(n0.getMonth() + 1).padStart(2, "0")}-${String(n0.getDate()).padStart(2, "0")}`;
+  let cur = data.study, nxt = data.study.next, stale = "";
+  if (cur.date < ymd && nxt && nxt.date === ymd) {
+    cur = { ...nxt, word: "今日" }; nxt = null;
+    stale = `PC が今日まだ動いていないので、${data.updated.slice(5, 10).replace("-", "/")} に作った今日の分です。そのあとのカレンダーの変更は入っていません`;
+  } else if (cur.date < ymd) {
+    cur = { ...cur, word: "" };  // 見出しは「今日」でなく日付で出す
+    const days = Math.round((new Date(ymd + "T00:00:00") - new Date(cur.date + "T00:00:00")) / 864e5);
+    stale = `PC が${days}日動いていないので、${label(cur.date)}の分のままです。今日はカレンダーの勉強の枠と、基準ノートの型で進めてください`;
+  }
+  // 目次: 今日・やり方・明日。ヘッダーの下に貼りつき、押すとそこへ飛ぶ(明日はたたんであれば開く)
+  const toc = el("nav", "toc"); toc.setAttribute("aria-label", "勉強の目次");
+  const jump = (text, id) => toc.appendChild(btn(text, "", () => {
+    const t = $(id); if (!t) return;
+    if (t.tagName === "DETAILS") t.open = true;
+    t.scrollIntoView({ block: "start", behavior: "smooth" });
+  }));
+  jump(`${cur.date === ymd || !stale ? "今日" : "前の分"} ${label(cur.date)}`, "study-today");
+  jump("やり方", "study-how-today");
+  if (nxt) jump(`明日 ${label(nxt.date)}`, "study-next");
+  view.appendChild(toc);
+  if (stale) view.appendChild(el("p", "err", stale));
+  const today = el("div"); today.id = "study-today"; today.className = "anchor";
+  studyDay(today, cur, "today");
+  view.appendChild(today);
+  if (nxt) {
+    const nx = fold("next anchor", "next", false, `明日 ${label(nxt.date)}の勉強`); nx.id = "study-next";
+    studyDay(nx, nxt, "next");
+    view.appendChild(nx);
+  }
+  window.scrollTo(0, y);  // 明日の型を選び直しても、見ている位置のまま
+}
+
+function studyDay(view, s, id) {
+  const vkey = "kb-study-" + s.date;
+  let pick = ""; try { pick = localStorage.getItem(vkey) || ""; } catch (e) {}
+  const v = s.variants.find(x => x.key === pick) || s.variants[0];
+  if (s.variants.length > 1) {
+    const seg = el("div", "seg");
+    for (const x of s.variants) {
+      const b = el("button", "", x.label);
+      b.type = "button"; b.setAttribute("aria-pressed", String(x === v));
+      b.addEventListener("click", () => { try { localStorage.setItem(vkey, x.key); } catch (e) {} showStudy($("view")); });
+      seg.appendChild(b);
+    }
+    view.appendChild(seg);
+  }
+  if (!v.blocks) view.insertAdjacentHTML("beforeend", render(v.md));  // 古い形のデータ
+  else {
+    if (v.focus.length) {
+      const f = fold("focus", "focus", true, `${s.word || label(s.date)}の重点`);
+      const ul = el("ul");
+      for (const x of v.focus) {  // 先頭の種類はチップ、進み具合は右に小さく(遅れは赤)
+        const li = el("li"); let t = x;
+        const m = t.match(/^(講義|演習|解き直し|TOEIC|予定|見直し)[:：]?\s*/);
+        if (m) { li.appendChild(el("span", "lab", m[1])); t = t.slice(m[0].length); }
+        const p = t.match(/\s(\d+\/\d+日目|\d+日遅れ|前倒し|\S+から)$/);
+        if (p) t = t.slice(0, p.index);
+        li.appendChild(softText(t));
+        if (p) li.appendChild(el("span", "pace" + (p[1].includes("遅れ") ? " late" : ""), p[1]));
+        ul.appendChild(li);
+      }
+      f.appendChild(ul);
+      view.appendChild(f);
+    }
+    view.appendChild(el("h2", "", "時間割"));
+    const wrap = el("div", "ttwrap"), tt = el("table", "tt");
+    for (const b of v.blocks) {
+      const tr = el("tr", b.mark === "◎" ? "must" : ""), th = el("th"), td = el("td");
+      th.scope = "row";
+      const k = b.time.indexOf("〜");
+      if (!b.time) th.appendChild(el("span", "t1 word", b.title.replace(/([・ ])/g, "$1​").replace(/[(（]/g, "​$&")));  // 「電車・バス」は「・」で折り返す
+      else if (k > 0 && b.time.indexOf("〜", k + 1) < 0) { th.appendChild(el("span", "t1", b.time.slice(0, k))); th.appendChild(el("span", "t2", b.time.slice(k))); }
+      else th.appendChild(el("span", "t1 small", b.time));
+      if ((b.time && b.title) || b.mark) {
+        const h = el("div", "h", b.time ? b.title : "");
+        if (b.mark) h.appendChild(el("span", "badge" + (b.mark === "◎" ? "" : " opt"), b.mark === "◎" ? "必ず" : "できれば"));
+        td.appendChild(h);
+      }
+      if (b.note) td.appendChild(el("div", "warn-note", b.note));
+      for (const r of b.rows) {
+        const p = el("div", "r");
+        if (r.do) p.appendChild(el("span", "do", r.do));
+        if (r.range) p.appendChild(softText(r.range));
+        td.appendChild(p);
+      }
+      if (!td.childNodes.length) td.appendChild(el("span", "empty-row", "―"));
+      tr.appendChild(th); tr.appendChild(td); tt.appendChild(tr);
+    }
+    wrap.appendChild(tt);
+    view.appendChild(wrap);
+    const how = el("h2", "anchor", "やり方"); how.id = "study-how-" + id;
+    view.appendChild(how);
+    const tips = el("div", "tips");
+    for (const [k, t] of v.how) {
+      const card = el("div", "tip" + (k === "いつも" ? " always" : ""));
+      card.appendChild(el("div", "tip-h", k));
+      for (const sn of sentences(t)) {
+        if (sn.includes(" → ")) {
+          const ol = el("ol");
+          for (const x of sn.split(" → ")) { const li = el("li"); li.appendChild(softText(x)); ol.appendChild(li); }
+          card.appendChild(ol);
+        } else { const p = el("p"); p.appendChild(softText(sn)); card.appendChild(p); }
+      }
+      tips.appendChild(card);
+    }
+    view.appendChild(tips);
+  }
+  view.appendChild(el("p", "src", `${label(s.date)}の分。進み具合: ${s.source}`));
+}
+
+// 1日の終わりの勉強メモ。ショートカット「勉強メモ」が txt にして Dropbox に置き、土曜の見直しが読む
+const MEMO_SHORTCUT = "勉強メモ";
+let memoDay = null, memoSent = "";
+function memoBox(rerender) {
+  const box = el("div", "memo");
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yest = new Date(today); yest.setDate(yest.getDate() - 1);
+  if (memoDay === null) memoDay = now.getHours() < 4 ? 1 : 0;  // 夜中に書くときは前の日の分
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const seg = el("div", "seg");
+  [[`今日 ${md(today)}`, 0], [`昨日 ${md(yest)}`, 1]].forEach(([t, k]) => {
+    const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", String(memoDay === k));
+    b.addEventListener("click", () => {  // 書きかけを消さないよう、ボタンの表示だけ替える
+      memoDay = k; seg.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", String(i === k)));
+    });
+    seg.appendChild(b);
+  });
+  box.appendChild(seg);
+  const field = (key, text) => {
+    const id = "memo-" + key, l = el("label", "", text); l.htmlFor = id;
+    const t = el("textarea"); t.id = id; t.rows = 2;
+    try { t.value = localStorage.getItem("kb-" + id) || ""; } catch (e) {}
+    t.addEventListener("input", () => { try { localStorage.setItem("kb-" + id, t.value); } catch (e) {} });
+    box.appendChild(l); box.appendChild(t);
+    return t;
+  };
+  const ng = field("ng", "できなかった"), ch = field("ch", "変えた");
+  const row = el("div", "row");
+  row.appendChild(btn("PC に送る", "primary", () => {
+    const one = s => s.trim().replace(/\s*\n\s*/g, " ");
+    const parts = [one(ng.value) && `できなかった ${one(ng.value)}`, one(ch.value) && `変えた ${one(ch.value)}`].filter(Boolean);
+    if (!parts.length) { ng.focus(); return; }
+    const text = `- ${md(memoDay ? yest : today)} ${parts.join(" / ")}`;
+    for (const k of ["ng", "ch"]) try { localStorage.removeItem("kb-memo-" + k); } catch (e) {}
+    memoSent = text;
+    location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(MEMO_SHORTCUT)}&input=text&text=${encodeURIComponent(text)}`;
+    setTimeout(rerender, 500);
+  }));
+  box.appendChild(row);
+  box.appendChild(el("div", "aside", memoSent
+    ? `送りました: ${memoSent}(Dropbox の「勉強メモ スマホから」に txt ができていれば届いています)`
+    : `片方だけでもよい。ショートカット「${MEMO_SHORTCUT}」が Dropbox に置き、土曜の見直しが来週の計画に反映します。`));
+  return box;
+}
+
+// 日ごとのタブ。Daily をそのまま出さず、計画と単語を上に、カレンダーはリンクだけ、メール・ニュース・計画のメモはたたむ。
+// 今日のタスク(やること・すぐ済むこと・持ち越し)は「タスク」のタブ、過ぎた日のタスクはたたんでここに
+const CAL = "https://calendar.google.com/calendar/r/week";
+// 習慣のきっかけ(data.habits): 今の時刻と平日/休日(土日)に合う1つだけを小さく出す。✕でその日は出さない
+const HABIT_KEY = "kb-habit-hide";
+function habitLine() {
+  const now = new Date(), h = now.getHours(), wd = now.getDay();
+  const kind = wd === 0 || wd === 6 ? "holiday" : "weekday";
+  const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  let hidden = null; try { hidden = localStorage.getItem(HABIT_KEY); } catch (e) {}
+  if (hidden === today) return null;
+  const it = (data.habits || []).find(x => h >= x.from && h < x.to && (x.days === "all" || x.days === kind));
+  if (!it) return null;
+  const p = el("p", "habit", "🌱 " + it.text);
+  const box = el("div", "");
+  box.appendChild(p);
+  if (h >= 6 && h < 10) {  // 朝は解き直しの候補(data.resolve)を下に。なければ前回の節を白紙に
+    const rs = data.resolve || [];
+    const lines = rs.length ? rs.map(r => `解き直し: ${r.name}(${r.ago})`) : ["解き直し: 前回の節を、本を閉じて白紙に書き出す"];
+    for (const t of lines) { const q = el("p", "habit", t); q.style.margin = "0 0 2px 1.4em"; box.appendChild(q); }
+  }
+  const x = el("button", "", "✕"); x.type = "button"; x.setAttribute("aria-label", "今日は出さない");
+  x.addEventListener("click", () => { try { localStorage.setItem(HABIT_KEY, today); } catch (e) {} box.remove(); });
+  p.appendChild(x);
+  return box;
+}
+function showDay(view, day, isToday) {
+  if (!day.blocks) { view.innerHTML = render(day.md); return; }
+  view.innerHTML = "";
+  const hab = isToday && habitLine();
+  if (hab) view.appendChild(hab);
+  const order = { plain: 0, cal: 1, fold: 2 };
+  const blocks = [...day.blocks].sort((a, b) => order[a.kind] - order[b.kind]);
+  for (const b of blocks) {
+    if (b.kind === "plain") {
+      if (b.title) view.appendChild(el("h2", "", b.title));
+      view.appendChild(mdBox(b.md));
+    } else if (b.kind === "cal") {
+      const a = el("a", "btn cal", "📅 カレンダーで予定を見る"); a.href = CAL; a.target = "_blank"; a.rel = "noopener";
+      const row = el("p", "calrow"); row.appendChild(a);
+      if (isToday && data.gtd && data.gtd.url) row.appendChild(gtdLink(data.gtd.url, "✅ Notion のタスク"));
+      view.appendChild(row);
+      if (b.md) view.appendChild(mdBox(b.md, "sub"));
+    } else {
+      const f = el("details", "sec");
+      const sm = el("summary", b.warn ? "warn" : "", b.title);
+      if (b.summary) sm.appendChild(el("span", "count", b.summary));
+      f.appendChild(sm);
+      f.appendChild(mdBox(b.md));
+      view.appendChild(f);
+    }
+  }
+  if (!isToday && day.tasks) {
+    const f = el("details", "sec"); f.appendChild(el("summary", "", "この日のタスク"));
+    f.appendChild(mdBox(day.tasks)); view.appendChild(f);
+  }
+}
+
+// タスクのタブ: Notion の GTD taskDB の未完了タスクを option ごとに。今日の計画から入ったものに「今日」。
+// 上の2つ(すぐにやること・次にやるべきこと)は開き、ほかはたたむ。Notion が読めない日は Daily のタスクを出す
+const GTD_OPEN = ["☑すぐにやること", "🔆次にやるべきこと"];
+function gtdLink(url, text) { const a = el("a", "btn cal", text); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
+// 🗑・✓・＋メモ: ntfy(公開サーバー)の del_topic に送る。🗑はページ id だけ、✓は「done:<id>」、メモは合言葉の鍵で暗号化して「memo:<暗号文>」
+// (公開サーバーなので名前やメモの文は平文で送らない)。PC が数時間ごとに受け取り、次の朝の計画(kb-plan)が Notion に反映する
+// (🗑は option を「🗑️ゴミ箱」、✓はステータスを「完了」、メモは🔆次にやるべきことの新しいタスク)。それまではこの端末で隠しておく(3日で忘れる)
+const GTD_DEL_KEY = "kb-gtd-del";
+const gtdGone = () => { try { const o = JSON.parse(localStorage.getItem(GTD_DEL_KEY)) || {}; const now = Date.now();
+  for (const k in o) if (now - o[k] > 3 * 864e5) delete o[k]; return o; } catch (e) { return {}; } };
+const gtdForget = id => { try { const o = gtdGone(); o[id] = Date.now(); localStorage.setItem(GTD_DEL_KEY, JSON.stringify(o)); } catch (e) {} };
+async function gtdSend(body) {
+  const r = await fetch("https://ntfy.sh/" + data.gtd.del_topic, { method: "POST", body });
+  if (!r.ok) throw new Error(r.status);
+}
+async function gtdMark(t, li, btn, done) {
+  const what = done ? "完了にしますか?(次の朝に Notion で完了)" : "Notion のゴミ箱に入れますか?(次の朝の計画で反映)";
+  if (!confirm(`「${t.name}」を${what}`)) return;
+  btn.disabled = true;
+  try {
+    await gtdSend(done ? "done:" + t.id : t.id);
+    gtdForget(t.id); li.classList.add("gone"); btn.textContent = "済";
+  } catch (e) { btn.disabled = false; alert("送れませんでした(通信を確かめてもう一度)"); }
+}
+async function seal(text) {  // AES-GCM。iv(12バイト)+暗号文 を base64 に。PC の gtd.py が同じ合言葉から鍵を作って開ける
+  const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return tob64(out);
+}
+const GTD_DRAFT = "kb-gtd-memo";
+function gtdAddBox() {
+  const box = el("div", "gtd-add");
+  const t = el("textarea"); t.rows = 2; t.placeholder = "思いついたこと・やること(1件ずつ)"; t.setAttribute("aria-label", "Notion に足すタスク");
+  try { t.value = localStorage.getItem(GTD_DRAFT) || ""; } catch (e) {}
+  t.addEventListener("input", () => { try { localStorage.setItem(GTD_DRAFT, t.value); } catch (e) {} });
+  // プロジェクトと種類(Notion の Type)を選ぶ。未設定なら入れない(Type は Duty)
+  const pick = (label, opts) => {
+    const wrap = el("label", "", label); const s = el("select");
+    s.setAttribute("aria-label", label);
+    for (const [v, txt] of opts) { const o = el("option", "", txt); o.value = v; s.appendChild(o); }
+    wrap.appendChild(s); return { wrap, s };
+  };
+  const projs = (data.gtd && data.gtd.projects) || [];
+  const types = (data.gtd && data.gtd.types) || ["Duty"];
+  const pj = pick("プロジェクト", [["", "(未設定)"]].concat(projs.map(p => [p.id, p.name])));
+  const ty = pick("種類", types.map(x => [x, x]));
+  const sels = el("div", "row"); sels.appendChild(pj.wrap); sels.appendChild(ty.wrap);
+  const msg = el("span", "sub", "");
+  const send = btn("＋ Notion に送る", "primary", async () => {
+    const text = t.value.trim().replace(/\s*\n\s*/g, " ");
+    if (!text) { t.focus(); return; }
+    if (text.length > 200) { msg.textContent = "200字までにしてください"; return; }
+    send.disabled = true;
+    try {
+      const body = JSON.stringify({ t: text, p: pj.s.value || null, k: ty.s.value || null });
+      await gtdSend("memo:" + await seal(body));
+      t.value = ""; pj.s.value = ""; try { localStorage.removeItem(GTD_DRAFT); } catch (e) {}
+      msg.textContent = `送りました: ${text.slice(0, 20)}${text.length > 20 ? "…" : ""}(次の朝に Notion へ)`;
+    } catch (e) { msg.textContent = "送れませんでした(通信を確かめてもう一度)"; }
+    send.disabled = false;
+  });
+  const row = el("div", "row"); row.appendChild(send); row.appendChild(msg);
+  box.appendChild(t); box.appendChild(sels); box.appendChild(row);
+  return box;
+}
+function showTasks(view) {
+  view.innerHTML = "";
+  const g = data.gtd, daily = data.days[0] && data.days[0].tasks;
+  if (g && g.url) { const row = el("p", "calrow"); row.appendChild(gtdLink(g.url, "✅ Notion の GTD を開く")); view.appendChild(row); }
+  if (!g || !g.tasks) {
+    view.appendChild(el("p", "sub", `Notion のタスクを読めなかったので、今日の計画のタスクを出しています${g && g.error ? `(${g.error})` : ""}。`));
+    view.appendChild(daily ? mdBox(daily) : el("p", "empty", "今日のタスクはまだありません(朝の計画ができると入ります)。"));
+    return;
+  }
+  if (g.del_topic && rawKey) view.appendChild(gtdAddBox());
+  if (!g.tasks.length) { view.appendChild(el("p", "empty", "未完了のタスクはありません。")); return; }
+  const groups = new Map();
+  const gone = gtdGone();
+  for (const t of g.tasks) { if (t.id && gone[t.id]) continue; const k = t.option || "(option なし)"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  for (const [opt, list] of groups) {
+    const box = GTD_OPEN.includes(opt) ? el("section", "gtd-group") : el("details", "sec gtd-group");
+    const head = el(GTD_OPEN.includes(opt) ? "h2" : "summary", "", opt);
+    head.appendChild(el("span", "gtd-n", `${list.length}件`));
+    box.appendChild(head);
+    const ul = el("ul", "gtd");
+    for (const t of [...list].sort((x, y) => y.today - x.today)) {  // 今日の計画の分を上に
+      const li = el("li", t.today ? "today" : ""), body = el("div", "body");
+      const a = el("a", "", t.name); a.href = t.url; a.target = "_blank"; a.rel = "noopener";
+      body.appendChild(a); li.appendChild(body);
+      const meta = el("span", "meta");
+      if (t.today) meta.appendChild(el("span", "lab", "今日"));
+      if (t.status === "進行中") meta.appendChild(el("span", "lab doing", "進行中"));
+      if (t.minutes) meta.appendChild(el("span", "mins", `${t.minutes}分`));
+      if (meta.childNodes.length) body.appendChild(meta);
+      if (g.del_topic && t.id) {
+        const d = el("button", "done", "✓"); d.type = "button"; d.setAttribute("aria-label", "完了にする");
+        d.addEventListener("click", () => gtdMark(t, li, d, true)); li.appendChild(d);
+        const b = el("button", "del", "🗑"); b.type = "button"; b.setAttribute("aria-label", "ゴミ箱に入れる");
+        b.addEventListener("click", () => gtdMark(t, li, b, false)); li.appendChild(b);
+      }
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    view.appendChild(box);
+  }
+  view.appendChild(el("p", "src", `Notion の GTD taskDB(${g.at} に読んだ)。終わったら✓、要らないものは🗑、思いついたことは上の欄から(どれも次の朝に Notion へ)`));
+}
+
+// 予定のタブ: 今日から7日分を日ごとに。終わった予定は薄く
+function showSchedule(view) {
+  view.innerHTML = "";
+  const sc = data.schedule, now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const evs = (sc.events || []).filter(e => e.date >= today);
+  if (!evs.length) view.appendChild(el("p", "empty", "7日以内の予定はありません。"));
+  let day = null, ul = null;
+  for (const e of evs) {
+    if (e.date !== day) {
+      day = e.date;
+      view.appendChild(el("h2", "ev-day" + (day === today ? " today" : ""), (day === today ? "今日 " : "") + label(day)));
+      ul = el("ul", "ev"); view.appendChild(ul);
+    }
+    const li = el("li", e.date === today && e.to && e.to < hm ? "past" : "");
+    li.appendChild(el("span", "t", e.allday ? "終日" : `${e.from}〜${e.to || ""}`));
+    const b = el("span", "", e.title); if (e.calendar) b.appendChild(el("span", "cal", e.calendar));
+    li.appendChild(b); ul.appendChild(li);
+  }
+  const row = el("p", "calrow"); const a = el("a", "btn cal", "📅 カレンダーを開く"); a.href = CAL; a.target = "_blank"; a.rel = "noopener";
+  row.appendChild(a); view.appendChild(row);
+  view.appendChild(el("p", "src", sc.source === "calendar" ? `Google カレンダー(${data.updated.slice(11)} に読んだ)` : "カレンダーを読めなかったので、今日の Daily の予定の表から出しています"));
+}
+
+// 柱のタブ(院試・メンター・大学など。kb/scripts/viewer/pillars.json で決める): 上から
+// 関連の画面へのボタン・締切・Slack の動き・タスク(✓🗑つき)・7日の予定・ノート(30日以内に更新、新しい順)
+const LINKS = { study: ["📘 勉強の段取り", "study"], toeic: ["🔤 単語テスト", "toeic"] };
+function pillarHead(view, text) { view.appendChild(el("h2", "ev-day", text)); }
+function showPillar(view, pl) {
+  view.innerHTML = "";
+  if (pl.sub) view.appendChild(el("p", "sub", pl.sub));
+  const links = pl.links.filter(k => (k === "study" && data.study) || (k === "toeic" && data.toeic));
+  if (links.length) { const row = el("p", "calrow"); for (const k of links) row.appendChild(btn(LINKS[k][0], "", () => show(LINKS[k][1]))); view.appendChild(row); }
+  if (pl.deadlines) { pillarHead(view, "締切"); view.appendChild(mdBox(pl.deadlines)); }
+  if (pl.slack) { pillarHead(view, "Slack の動き"); view.appendChild(mdBox(pl.slack)); }
+  const g = data.gtd || {}, gone = gtdGone(), tasks = pl.tasks.filter(t => !gone[t.id]);
+  pillarHead(view, `タスク ${tasks.length}件`);
+  if (!tasks.length) view.appendChild(el("p", "sub", "この柱の未完了のタスクはありません。"));
+  else {
+    const ul = el("ul", "gtd");
+    for (const t of [...tasks].sort((x, y) => y.today - x.today)) {
+      const li = el("li", t.today ? "today" : ""), body = el("div", "body");
+      const a = el("a", "", t.name); a.href = t.url; a.target = "_blank"; a.rel = "noopener";
+      body.appendChild(a);
+      const meta = el("span", "meta");
+      if (t.option) meta.appendChild(el("span", "mins", t.option));
+      if (t.today) meta.appendChild(el("span", "lab", "今日"));
+      if (t.minutes) meta.appendChild(el("span", "mins", `${t.minutes}分`));
+      body.appendChild(meta); li.appendChild(body);
+      if (g.del_topic && t.id) {
+        const d = el("button", "done", "✓"); d.type = "button"; d.setAttribute("aria-label", "完了にする");
+        d.addEventListener("click", () => gtdMark(t, li, d, true)); li.appendChild(d);
+        const b = el("button", "del", "🗑"); b.type = "button"; b.setAttribute("aria-label", "ゴミ箱に入れる");
+        b.addEventListener("click", () => gtdMark(t, li, b, false)); li.appendChild(b);
+      }
+      ul.appendChild(li);
+    }
+    const box = el("div", "note"); box.appendChild(ul); view.appendChild(box);
+  }
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const evs = pl.events.filter(e => e.date >= today);
+  if (evs.length) {
+    pillarHead(view, "7日の予定");
+    const ul = el("ul", "ev");
+    for (const e of evs) {
+      const li = el("li");
+      li.appendChild(el("span", "t", `${label(e.date)} ${e.allday ? "終日" : e.from}`));
+      li.appendChild(el("span", "", e.title)); ul.appendChild(li);
+    }
+    view.appendChild(ul);
+  }
+  if (pl.notes.length) {
+    pillarHead(view, "ノート");
+    for (const n of pl.notes) {
+      const f = el("details", "sec proj"), sm = el("summary", "", n.title);
+      const c = el("span", "count", [`${n.updated} 更新`, n.due, n.last].filter(Boolean).join("\n")); c.style.whiteSpace = "pre-line";
+      sm.appendChild(c); f.appendChild(sm); f.appendChild(mdBox(n.md)); view.appendChild(f);
+    }
+  }
+  view.appendChild(el("p", "src", "この柱の中身は kb/scripts/viewer/pillars.json で決めています(タスクは名前、予定は題名の語で振り分け。課題の正解の行は出しません)"));
+}
+
+// 今日のメモは右上のボタンから、どのタブ・どの位置でも開ける
+function openMemo() {
+  const body = $("memoBody"); body.innerHTML = "";
+  body.appendChild(memoBox(openMemo));
+  $("memoSheet").hidden = false;
+  document.body.classList.add("sheet-open");
+}
+function closeMemo() { $("memoSheet").hidden = true; document.body.classList.remove("sheet-open"); }
+$("memoBtn").addEventListener("click", openMemo);
+// 目次がヘッダーのすぐ下に貼りつくよう、ヘッダーの高さを CSS に渡す
+const headH = () => {};  // ヘッダーはもうない(Daily Desk)
+$("memoClose").addEventListener("click", closeMemo);
+$("memoSheet").addEventListener("click", e => { if (e.target === $("memoSheet")) closeMemo(); });
+
+let ITEMS = [];
+const EN_PILLAR = { inshi: "Grad Exam", mentor: "Mentor", univ: "University" };
+function enName(key) {
+  if (key === "home") return "Dashboard";
+  if (key === "tasks") return "Tasks";
+  if (key === "schedule") return "Schedule";
+  if (key === "sort") return "Sort";
+  if (key === "study") return "Study";
+  if (key === "toeic") return "Words";
+  if (key === "dash") return "Overview";
+  if (key === "past") return "Past Days";
+  if (key.startsWith("p:")) { const k = key.slice(2); return EN_PILLAR[k] || (k.charAt(0).toUpperCase() + k.slice(1)); }
+  if (data.days.length && key === data.days[0].date) return "Today";
+  const t = new Date(key + "T00:00:00");
+  return isNaN(t) ? key : t.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+// ===== ホーム(ダッシュボード): 🌱習慣 → 今日の3つ → 7日の締切 → プロジェクトのカード
+const DAY = 864e5;
+const today0 = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+// 「12/9」を今日からの日数に(年は書いていないので、半年以上前になるなら来年・半年以上先なら去年とみなす)
+function daysTo(m, d) {
+  const t = today0(); let x = new Date(t.getFullYear(), m - 1, d);
+  let k = Math.round((x - t) / DAY);
+  if (k < -180) { x = new Date(t.getFullYear() + 1, m - 1, d); k = Math.round((x - t) / DAY); }
+  else if (k > 180) { x = new Date(t.getFullYear() - 1, m - 1, d); k = Math.round((x - t) / DAY); }
+  return k;
+}
+const leftText = k => k === 0 ? "今日" : k === 1 ? "明日" : `あと${k}日`;
+const plainName = s => s.replace(/[(（][^()（）]*[)）]\s*$/, "").replace(/\s+/g, " ").trim();
+const normName = s => plainName(s).replace(/[\s・、。:：「」『』()（）]/g, "");
+// 締切を集める: 各柱の deadlines(ダッシュボードの ⏰締切)と、タスク名の「(〆12/9)」「(12/9〆)」。重複は同じ日で名前が重なるものを1つに
+function collectDeadlines() {
+  const out = [], gone = gtdGone();
+  const add = (k, name, pillar) => {
+    const n = normName(name);
+    if (!n || out.some(o => o.k === k && (o.n.includes(n) || n.includes(o.n) || o.n.slice(0, 10) === n.slice(0, 10)))) return;
+    out.push({ k, name: plainName(name), n, pillar });
+  };
+  for (const pl of data.pillars || []) {
+    for (const line of (pl.deadlines || "").split("\n")) {
+      const m = line.match(/^\s*-\s*\S*\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:\d{1,2}:\d{2})?\s*(.+)$/);
+      if (m) add(daysTo(+m[1], +m[2]), m[3].replace(/\s+—\s+.*$/, "").replace(/…$/, ""), pl.name);
+    }
+  }
+  const owner = t => { const p = (data.pillars || []).find(p => p.tasks.some(x => x.id === t.id && x.name === t.name)); return p ? p.name : ""; };
+  for (const t of (data.gtd && data.gtd.tasks) || []) {
+    if (t.id && gone[t.id]) continue;
+    const m = t.name.match(/〆\s*(\d{1,2})\/(\d{1,2})/) || t.name.match(/(\d{1,2})\/(\d{1,2})[^()（）〆]*〆/);
+    if (m) add(daysTo(+m[1], +m[2]), t.name, owner(t));
+  }
+  return out.filter(o => o.k >= 0).sort((a, b) => a.k - b.k);
+}
+// 今日の3つ: 今日の計画の「やること」の上から3つ。なければ Notion の今日のタスク
+function todayThree() {
+  const md = (data.days[0] && data.days[0].tasks) || "";
+  const sec = (md.split(/^### /m).find(s => s.startsWith("やること")) || "").split("\n").slice(1);
+  let items = sec.map(l => l.match(/^\s*-\s*\[ \]\s*(.+)$/)).filter(Boolean).map(m => {
+    const mm = m[1].match(/^(.*?)[(（](\d+(?:分|時間))[)）]\s*$/);
+    return mm ? { name: mm[1].trim(), mins: mm[2] } : { name: m[1].trim(), mins: "" };
+  });
+  if (!items.length && data.gtd && data.gtd.tasks) {
+    const gone = gtdGone();
+    items = data.gtd.tasks.filter(t => t.today && !(t.id && gone[t.id]) && t.option === GTD_OPEN[0]).map(t => ({ name: t.name, mins: t.minutes ? t.minutes + "分" : "" }));
+  }
+  return items.slice(0, 3);
+}
+// 最後に動いた日: 柱のノートの更新日(「12/02」)のいちばん新しいもの
+function lastActive(pl) {
+  let best = null;
+  for (const n of pl.notes || []) { const m = (n.updated || "").match(/(\d{1,2})\/(\d{1,2})/); if (m) { const k = daysTo(+m[1], +m[2]); if (k <= 0 && (best === null || k > best)) best = k; } }
+  if (best === null) return pl.quiet ? "30日以上 動きなし" : "最近のノートなし";
+  return best === 0 ? "今日 更新" : best === -1 ? "昨日 更新" : `${-best}日前に更新`;
+}
+function row(parts, onClick) {
+  const li = el("li"), b = el("button", "row"); b.type = "button";
+  for (const p of parts) if (p) b.appendChild(p);
+  b.addEventListener("click", onClick); li.appendChild(b); return li;
+}
+function showHome(view) {
+  $("title").textContent = "PC で更新 " + data.updated.slice(5).replace("-", "/");
+  view.innerHTML = "";
+  const hab = habitLine();
+  if (hab) view.appendChild(hab);
+  // 今日の3つ
+  const three = todayThree();
+  const h1 = el("h2", "dh", "今日の3つ"); h1.appendChild(el("small", "", data.days[0] ? label(data.days[0].date) : ""));
+  view.appendChild(h1);
+  if (!three.length) view.appendChild(el("p", "sub", "今日の計画はまだありません(朝の計画ができると入ります)。"));
+  else {
+    const ul = el("ul", "dl");
+    three.forEach((t, i) => ul.appendChild(row([el("span", "n", String(i + 1)), el("span", "t", t.name), t.mins && el("span", "m", t.mins)], () => show("tasks"))));
+    view.appendChild(ul);
+  }
+  // 締切(7日以内)
+  const dls = collectDeadlines(), week = dls.filter(o => o.k <= 7);
+  const h2 = el("h2", "dh", "締切"); h2.appendChild(el("small", "", "7日以内"));
+  view.appendChild(h2);
+  if (!week.length) view.appendChild(el("p", "sub", "7日以内の締切はありません。"));
+  else {
+    const ul = el("ul", "dl");
+    for (const o of week.slice(0, 5)) {
+      const p = (data.pillars || []).find(p => p.name === o.pillar);
+      ul.appendChild(row([el("span", "m" + (o.k <= 2 ? " soon" : ""), leftText(o.k)), el("span", "t", o.name), o.pillar && el("span", "tag", o.pillar)],
+        () => show(p ? "p:" + p.key : "tasks")));
+    }
+    view.appendChild(ul);
+    if (week.length > 5) view.appendChild(el("p", "more", `ほか${week.length - 5}件`));
+  }
+  // プロジェクト
+  view.appendChild(el("h2", "dh", "プロジェクト"));
+  const cards = el("div", "pcards"), gone = gtdGone();
+  for (const pl of data.pillars || []) {
+    const c = el("button", "pcard"); c.type = "button";
+    const ph = el("div", "ph"); ph.append(el("b", "", pl.name), el("span", "", pl.sub || "")); c.appendChild(ph);
+    const tasks = pl.tasks.filter(t => !(t.id && gone[t.id]));
+    const next = [...tasks].sort((a, b) => (b.today - a.today) || ((a.option === GTD_OPEN[0] ? 0 : 1) - (b.option === GTD_OPEN[0] ? 0 : 1)))[0];
+    const line = (label_, text, cls) => { const d = el("div", "pl" + (cls ? " " + cls : "")); d.append(el("i", "", label_), el("span", "", text)); c.appendChild(d); };
+    line("次", next ? plainName(next.name) : "未完了のタスクなし");
+    const dl = dls.find(o => o.pillar === pl.name);
+    if (dl) line("締切", `${leftText(dl.k)} ${dl.name}`, dl.k <= 2 ? "soon" : "");
+    c.appendChild(el("div", "pf", `${lastActive(pl)} ・ タスク${tasks.length}件`));
+    c.addEventListener("click", () => show("p:" + pl.key));
+    cards.appendChild(c);
+  }
+  view.appendChild(cards);
+  const rv = data.pillar_review;
+  if (rv && rv.new && rv.new.length) view.appendChild(el("div", "pother", "ほかに動いている: " + rv.new.map(s => s.split("/").pop()).join("、")));
+}
+// ===== 仕分け(#sort): 期限切れ → 3日以内の締切 → 3日以内の予定。朝 PC を開くと kb-morning-open がこの画面で開く
+// ✓(完了)と🗑(ゴミ箱)はタスクのタブと同じく ntfy で送り、次の朝の計画が Notion に反映する。押してから4秒は取り消せる(確認の窓は出さない)
+// 「明日」は Notion を変えず、この端末の仕分けから明日まで外すだけ
+const SORT_DAYS = 3, SORT_MAX = 15, SNOOZE_KEY = "kb-sort-snooze";
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const snoozed = () => { try { const o = JSON.parse(localStorage.getItem(SNOOZE_KEY)) || {}; const t = ymd(new Date());
+  for (const k in o) if (o[k] <= t) delete o[k]; return o; } catch (e) { return {}; } };
+const snooze = key => { try { const o = snoozed(); o[key] = ymd(new Date(today0().getTime() + DAY)); localStorage.setItem(SNOOZE_KEY, JSON.stringify(o)); } catch (e) {} };
+// 締切のある項目を全部(期限切れも)。GTD のタスクは id つき(✓🗑で仕分けできる)、ダッシュボードの ⏰締切は id なし
+function sortItems() {
+  const out = [], gone = gtdGone(), sn = snoozed();
+  const near = (k, n) => out.find(o => o.k === k && (o.n.includes(n) || n.includes(o.n) || o.n.slice(0, 10) === n.slice(0, 10)));
+  const hidden = [];  // 明日へ回した GTD タスクの名前(ダッシュボードの ⏰締切から同じものを拾い直さない)
+  for (const t of (data.gtd && data.gtd.tasks) || []) {
+    if (t.id && sn[t.id]) hidden.push(normName(t.name));
+    if (t.id && (gone[t.id] || sn[t.id])) continue;
+    const m = t.name.match(/〆\s*(\d{1,2})\/(\d{1,2})/) || t.name.match(/(\d{1,2})\/(\d{1,2})[^()（）〆]*〆/);
+    if (!m) continue;
+    const k = daysTo(+m[1], +m[2]), n = normName(t.name);
+    if (k <= SORT_DAYS && !near(k, n)) out.push({ k, n, name: plainName(t.name), task: t });
+  }
+  const isHidden = n => hidden.some(h => h.includes(n) || n.includes(h) || h.slice(0, 10) === n.slice(0, 10));
+  for (const o of collectDeadlines()) if (o.k <= SORT_DAYS && !near(o.k, o.n) && !sn["d:" + o.n] && !isHidden(o.n)) out.push({ k: o.k, n: o.n, name: o.name, pillar: o.pillar });
+  for (const pl of data.pillars || []) for (const line of (pl.deadlines || "").split("\n")) {  // 過ぎた ⏰締切(collectDeadlines は今日以降だけ)
+    const m = line.match(/^\s*-\s*\S*\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?\s*(?:\d{1,2}:\d{2})?\s*(.+)$/);
+    if (!m) continue;
+    const k = daysTo(+m[1], +m[2]), name = m[3].replace(/\s+—\s+.*$/, "").replace(/…$/, ""), n = normName(name);
+    if (k < 0 && n && !near(k, n) && !sn["d:" + n] && !isHidden(n)) out.push({ k, n, name: plainName(name), pillar: pl.name });
+  }
+  return out.sort((a, b) => a.k - b.k);
+}
+function sortRow(o, ul) {
+  const li = el("li"), t = o.task;
+  const kText = o.k < 0 ? `${-o.k}日過ぎ` : leftText(o.k);
+  li.appendChild(el("span", "k" + (o.k < 0 ? " over" : ""), kText));
+  const body = el("span", "t");
+  if (t && t.url) { const a = el("a", "", o.name); a.href = t.url; a.target = "_blank"; a.rel = "noopener"; body.appendChild(a); }
+  else body.appendChild(document.createTextNode(o.name));
+  if (o.pillar) body.appendChild(el("span", "tag", o.pillar));
+  li.appendChild(body);
+  const acts = el("span", "acts"); li.appendChild(acts);
+  const later = () => { snooze(t ? t.id : "d:" + o.n); li.classList.add("gone"); acts.innerHTML = ""; acts.appendChild(el("span", "sub", "明日また")); };
+  // 押して4秒後に送る。その間は「取り消し」
+  const act = (label, body_) => {
+    acts.innerHTML = ""; li.classList.add("gone");
+    const u = btn("取り消し", "undo", () => { clearTimeout(timer); li.classList.remove("gone"); fill(); });
+    const msg = el("span", "sub", label); acts.append(msg, u);
+    const timer = setTimeout(async () => {
+      try { await gtdSend(body_); gtdForget(t.id); acts.innerHTML = ""; acts.appendChild(el("span", "sub", label + " 済")); }
+      catch (e) { li.classList.remove("gone"); fill(); alert("送れませんでした(通信を確かめてもう一度)"); }
+    }, 4000);
+  };
+  const fill = () => {
+    acts.innerHTML = "";
+    if (t && t.id && data.gtd.del_topic) {
+      const d = btn("✓", "", () => act("完了", "done:" + t.id)); d.title = "完了(次の朝に Notion へ)"; acts.appendChild(d);
+    }
+    const l = btn("明日", "", later); l.title = "今日は見送る(Notion は変えない)"; acts.appendChild(l);
+    if (t && t.id && data.gtd.del_topic) {
+      const g = btn("🗑", "", () => act("ゴミ箱", t.id)); g.title = "ゴミ箱(次の朝に Notion へ)"; acts.appendChild(g);
+    }
+  };
+  fill();
+  ul.appendChild(li);
+}
+function showSort(view) {
+  $("title").textContent = "仕分け " + label(ymd(new Date()));
+  view.innerHTML = "";
+  const box = el("div", "sortv"); view.appendChild(box);
+  const items = sortItems(), over = items.filter(o => o.k < 0), soon = items.filter(o => o.k >= 0);
+  const sec = (title, sub, list, empty) => {
+    const h = el("h2", "dh", title); h.appendChild(el("small", "", sub)); box.appendChild(h);
+    if (!list.length) { box.appendChild(el("p", "sub", empty)); return; }
+    const ul = el("ul", "sl"); box.appendChild(ul);
+    list.slice(0, SORT_MAX).forEach(o => sortRow(o, ul));
+    if (list.length > SORT_MAX) box.appendChild(el("p", "more", `ほか${list.length - SORT_MAX}件(タスクのタブで)`));
+  };
+  box.appendChild(el("p", "lead", "✓ 完了 ・ 明日 = 今日は見送る ・ 🗑 要らない。押して4秒は取り消せます。✓🗑 は次の朝に Notion へ"));
+  sec("期限切れ", "締切を過ぎて未完了", over, "期限切れはありません。");
+  sec("近い締切", `${SORT_DAYS}日以内`, soon, `${SORT_DAYS}日以内の締切はありません。`);
+  // 予定(今日〜3日)。見るだけ
+  const t0 = ymd(new Date()), tEnd = ymd(new Date(today0().getTime() + SORT_DAYS * DAY));
+  const hm = new Date().toTimeString().slice(0, 5);
+  const evs = ((data.schedule && data.schedule.events) || []).filter(e => e.date >= t0 && e.date <= tEnd && !(e.date === t0 && e.to && e.to < hm));
+  const h = el("h2", "dh", "予定"); h.appendChild(el("small", "", `今日〜${SORT_DAYS}日`)); box.appendChild(h);
+  if (!evs.length) box.appendChild(el("p", "sub", "予定はありません。"));
+  else {
+    const ul = el("ul", "sl"); box.appendChild(ul);
+    for (const e of evs.slice(0, SORT_MAX)) {
+      const li = el("li");
+      li.appendChild(el("span", "k", (e.date === t0 ? "今日 " : label(e.date).replace(/^\d+年/, "") + " ") + (e.allday ? "終日" : e.from || "")));
+      const b = el("span", "t", e.title); if (e.calendar) b.appendChild(el("span", "tag", e.calendar));
+      li.appendChild(b); ul.appendChild(li);
+    }
+  }
+  const row_ = el("p", "calrow");
+  if (data.gtd && data.gtd.url) row_.appendChild(gtdLink(data.gtd.url, "✅ Notion の GTD"));
+  const home = btn("ホームへ", "", () => show("home")); row_.appendChild(home);
+  box.appendChild(row_);
+}
+// 前の日: 過ぎた日の Daily の一覧
+function showPast(view) {
+  $("title").textContent = "前の日";
+  view.innerHTML = "";
+  const past = data.days.slice(1);
+  if (!past.length) { view.appendChild(el("p", "empty", "前の日の Daily はありません。")); return; }
+  const ul = el("ul", "dl");
+  for (const d of past) ul.appendChild(row([el("span", "t", label(d.date)), el("span", "m", enName(d.date))], () => show(d.date)));
+  view.appendChild(ul);
+}
+function show(key) {
+  const view = $("view");
+  if (key === "home") {
+    showHome(view);
+  } else if (key === "toeic") {
+    $("title").textContent = "単語テスト " + label(data.toeic.date);
+    showQuiz();
+  } else if (key === "dash") {
+    $("title").textContent = "ダッシュボード";
+    view.innerHTML = data.dashboard ? render(data.dashboard) : `<p class="empty">ダッシュボードがまだありません。</p>`;
+    soften(view);
+    const rv = data.pillar_review;  // 柱の見直しの声かけ(進めているプロジェクトとタブがずれてきたら)
+    if (rv && (rv.new.length || rv.quiet.length)) {
+      const msg = [rv.new.length && `最近動いているのに柱にない: ${rv.new.join("、")}`, rv.quiet.length && `30日動いていない柱: ${rv.quiet.join("、")}`].filter(Boolean).join("。");
+      const p = el("p", "sub warn", `🧭 柱の見直し: ${msg}。Claude に「スマホの柱を見直して」と頼むと pillars.json を直します`);
+      view.insertBefore(p, view.firstChild);
+    }
+  } else if (key === "sort") {
+    showSort(view);
+  } else if (key === "past") {
+    showPast(view);
+  } else if (key === "study") {
+    $("title").textContent = "勉強";
+    showStudy(view);
+  } else if (key === "schedule") {
+    $("title").textContent = "予定";
+    showSchedule(view);
+  } else if (key.startsWith("p:")) {
+    const pl = data.pillars.find(x => "p:" + x.key === key);
+    $("title").textContent = pl.name;
+    showPillar(view, pl);
+  } else if (key === "tasks") {
+    $("title").textContent = "タスク" + (data.days[0] ? " " + label(data.days[0].date) : "");
+    showTasks(view);
+  } else {
+    const day = data.days.find(d => d.date === key);
+    $("title").textContent = label(key);
+    showDay(view, day, day === data.days[0]);
+  }
+  // メニューにないページ(柱・前の日の各日)は、たどってきたメニューの項目に印をつける
+  const via = key.startsWith("p:") ? "home" : (data.days.slice(1).some(d => d.date === key) ? "past" : key);
+  const it = ITEMS.find(x => x.key === key) || ITEMS.find(x => x.key === via);
+  $("pgNum").textContent = it ? it.num : "";
+  $("pgEn").textContent = enName(key);
+  for (const a of document.querySelectorAll("#menu a")) { const on = a.dataset.key === via; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  const pg = $("page"); pg.classList.remove("page-in"); void pg.offsetWidth; pg.classList.add("page-in");
+  window.scrollTo(0, 0);
+}
+
+function open() {
+  $("lock").hidden = true; $("app").hidden = false;
+  // 並び: ホーム → 今日 → タスク → 予定 → (柱にない勉強・単語テスト) → ダッシュボード → 前の日。柱はホームのカードから開く
+  const linked = new Set((data.pillars || []).flatMap(p => p.links));
+  const raw = [["home", "ホーム", ""]];
+  if (data.days.length) raw.push([data.days[0].date, "今日 " + label(data.days[0].date), "今日の予定・やること・メール・ニュース"]);
+  if ((data.days.length && data.days[0].blocks) || data.gtd) raw.push(["tasks", "タスク", "Notion の GTD と今日のやること"]);
+  if (data.schedule) raw.push(["schedule", "予定", "これからの予定"]);
+  raw.push(["sort", "仕分け", "期限切れと3日以内の締切・予定をワンボタンで"]);
+  if (data.study && !linked.has("study")) raw.push(["study", "勉強", "勉強の時間割と重点"]);
+  if (data.toeic && !linked.has("toeic")) raw.push(["toeic", "単語テスト", "今日の単語テスト"]);
+  raw.push(["dash", "ダッシュボード", "全体のダッシュボード"]);
+  if (data.days.length > 1) raw.push(["past", "前の日", "過ぎた日の Daily"]);
+  ITEMS = raw.map(([key, jp, desc], i) => ({ key, jp, desc: desc ? jp + "。" + desc : jp, num: String(i).padStart(2, "0"), en: enName(key) }));
+  quiz = null;
+  const menu = $("menu"); menu.innerHTML = "";
+  for (const it of ITEMS) {
+    const a = document.createElement("a"); a.href = "#" + it.key; a.dataset.key = it.key;
+    a.append(el("em", "", it.num), el("b", "", it.en), el("span", "", it.jp));
+    a.addEventListener("click", e => { e.preventDefault(); goto(it.key); });
+    menu.appendChild(a);
+  }
+  show(location.hash === "#sort" ? "sort" : "home");  // 朝 PC で開くとき(kb-morning-open)は仕分けから
+}
+
+// ===== 左の引き出しメニュー: MENU・左のふちの三角・指で引き出す・はじめに一度だけ少し出して戻す
+const menuEl = $("menu"), menuBtn = $("menuBtn");
+const scrim = el("div", "scrim"); document.body.appendChild(scrim);
+const pull = el("button", "pull"); pull.type = "button"; pull.setAttribute("aria-label", "目次を開く"); document.body.appendChild(pull);
+const HINT = "kb-desk-menu-seen";
+function toggle(on) {
+  menuEl.classList.remove("hint");
+  menuEl.classList.toggle("open", on); scrim.classList.toggle("open", on); menuBtn.setAttribute("aria-expanded", on ? "true" : "false");
+  menuBtn.querySelector(".mb-t").textContent = on ? "CLOSE" : "MENU"; document.body.style.overflow = on ? "hidden" : "";
+  if (on) { try { localStorage.setItem(HINT, "1"); } catch (e) {} }
+}
+function goto(key) { toggle(false); show(key); }
+menuBtn.addEventListener("click", () => toggle(menuBtn.getAttribute("aria-expanded") !== "true"));
+pull.addEventListener("click", () => toggle(true));
+scrim.addEventListener("click", () => toggle(false));
+addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+{
+  const W = () => menuEl.getBoundingClientRect().width;
+  let sx = 0, sy = 0, dx = 0, base = 0, drag = false, decided = false;
+  addEventListener("touchstart", e => {
+    if ($("app").hidden || !$("memoSheet").hidden || e.touches.length !== 1) { drag = false; return; }
+    const t = e.touches[0], open = menuEl.classList.contains("open");
+    sx = t.clientX; sy = t.clientY; dx = 0; decided = false;
+    drag = !e.target.closest("input, textarea, .toc, .table, .seg, .chips, pre, .card") && (open || e.target === pull || (sx > 16 && sx < innerWidth - 16));
+    base = open ? 0 : -W();
+  }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (!drag) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (!decided) {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      decided = true;
+      if (Math.abs(my) > Math.abs(mx) || (!menuEl.classList.contains("open") && mx < 0)) { drag = false; return; }
+      menuEl.classList.remove("hint"); menuEl.classList.add("dragging");
+    }
+    e.preventDefault();
+    dx = mx;
+    const x = Math.min(0, Math.max(-W(), base + dx));
+    menuEl.style.transform = "translateX(" + x + "px)";
+    scrim.style.visibility = "visible"; scrim.style.opacity = String(1 + x / W());
+  }, { passive: false });
+  addEventListener("touchend", () => {
+    if (!drag || !decided) { drag = false; return; }
+    drag = false; menuEl.classList.remove("dragging"); menuEl.style.transform = ""; scrim.style.opacity = ""; scrim.style.visibility = "";
+    const open = menuEl.classList.contains("open");
+    if (!open && dx > 60) toggle(true); else if (open && dx < -60) toggle(false); else toggle(open);
+  }, { passive: true });
+  let seen = false; try { seen = localStorage.getItem(HINT) === "1"; } catch (e) {}
+  if (!seen) menuEl.classList.add("hint");
+}
+
+$("lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("unlock").disabled = true; $("lockMsg").hidden = true;
+  try {
+    const raw = await deriveRaw($("pass").value, enc);
+    data = await decrypt(raw, enc);
+    rawKey = raw; store.set(tob64(raw)); $("pass").value = ""; open();
+  } catch (err) { showLock("合言葉が違うようです。PC の合言葉ファイルの1行目と同じか確かめてください。"); }
+  $("unlock").disabled = false;
+});
+$("forget").addEventListener("click", () => { store.clear(); data = null; showLock(); });
+
+(async () => {
+  try {
+    const r = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    enc = await r.json();
+  } catch (e) {
+    $("lock").hidden = false; $("lockForm").hidden = true;
+    $("lockMsg").hidden = false; $("lockMsg").textContent = "データを読み込めませんでした。電波のよい所で開き直してください。";
+    return;
+  }
+  const saved = store.get();
+  if (saved) {
+    try { data = await decrypt(unb64(saved), enc); rawKey = unb64(saved); open(); return; }
+    catch (e) { store.clear(); showLock("合言葉が変わったようです。もう一度入れてください。"); return; }
+  }
+  showLock();
+})();
+</script>
+</body>
+</html>
